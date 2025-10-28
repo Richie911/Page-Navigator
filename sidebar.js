@@ -218,7 +218,17 @@ function updateQuickSuggestions() {
 }
 
 function formatMarkdown(text) {
-  const escaped = escapeHtml(text);
+  if (!text) return '';
+
+  // Clean up the text first
+  let cleaned = text
+    // Remove lines that are only whitespace
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .join('\n');
+
+  const escaped = escapeHtml(cleaned);
 
   let formatted = escaped
     // Code blocks
@@ -228,15 +238,15 @@ function formatMarkdown(text) {
     // Headers
     .replace(/^## (.+)$/gm, '<h3>$1</h3>')
     .replace(/^### (.+)$/gm, '<h3 style="font-size: 14px;">$1</h3>')
-    // Bold
+    // Bold (before italic to avoid conflicts)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    // Italic
-    .replace(/\b_(.+?)_\b/g, '<em>$1</em>')
-    .replace(/\b\*(.+?)\*\b/g, '<em>$1</em>')
-    // Numbered lists
+    // Numbered lists (before bullet points)
     .replace(/^(\d+)\.\s+(.+)$/gm, '<li style="margin-left: 20px; list-style-type: decimal;">$2</li>')
-    // Bullet points
-    .replace(/^[•\-]\s+(.+)$/gm, '<li style="margin-left: 20px;">$1</li>');
+    // Bullet points - * - or •
+    .replace(/^[\*•\-]\s+(.+)$/gm, '<li style="margin-left: 20px;">$1</li>')
+    // Italic (after lists to avoid conflicts with *)
+    .replace(/\b_(.+?)_\b/g, '<em>$1</em>')
+    .replace(/\b\*(.+?)\*\b/g, '<em>$1</em>');
 
   // Wrap consecutive <li> in lists
   formatted = formatted.replace(/(<li[^>]*list-style-type: decimal;[^>]*>.*?<\/li>\s*)+/gs, '<ol>$&</ol>');
