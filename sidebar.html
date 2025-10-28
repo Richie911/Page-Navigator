@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Navigator AI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f6f8fa;
+      color: #24292f;
+      padding: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .status {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #28a745;
+      flex-shrink: 0;
+    }
+
+    .status-dot.loading {
+      background: #ffc107;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .status-dot.error {
+      background: #dc3545;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .section {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #24292f;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-content {
+      font-size: 14px;
+      color: #57606a;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.7;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #57606a;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      opacity: 0.3;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #57606a;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2563eb;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    /* Navigation Q&A Section */
+    .nav-qa-section {
+      background: white;
+      border-radius: 8px;
+      margin-top: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .nav-qa-header {
+      padding: 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 0.2s;
+    }
+
+    .nav-qa-header:hover {
+      opacity: 0.9;
+    }
+
+    .nav-qa-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-qa-toggle {
+      font-size: 20px;
+      transition: transform 0.3s;
+    }
+
+    .nav-qa-toggle.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .nav-qa-content {
+      padding: 16px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .nav-qa-content.hidden {
+      display: none;
+    }
+
+    .nav-qa-thread {
+      margin-bottom: 16px;
+    }
+
+    .nav-qa-message {
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-qa-question {
+      background: #f0f4ff;
+      border-left: 3px solid #2563eb;
+    }
+
+    .nav-qa-question-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #2563eb;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .nav-qa-question-text {
+      font-size: 14px;
+      color: #24292f;
+      font-weight: 500;
+    }
+
+    .nav-qa-answer {
+      background: #f6f8fa;
+      border-left: 3px solid #28a745;
+    }
+
+    .nav-qa-answer-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #28a745;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .nav-qa-answer-text {
+      font-size: 13px;
+      color: #57606a;
+      line-height: 1.6;
+    }
+
+    .nav-qa-input-container {
+      border-top: 1px solid #e1e4e8;
+      padding-top: 12px;
+    }
+
+    .nav-qa-textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: 10px;
+      border: 2px solid #e1e4e8;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    .nav-qa-textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .nav-qa-textarea:disabled {
+      background: #f6f8fa;
+      cursor: not-allowed;
+    }
+
+    .nav-qa-button-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .nav-qa-char-count {
+      font-size: 11px;
+      color: #57606a;
+    }
+
+    .nav-qa-char-count.over-limit {
+      color: #cf222e;
+      font-weight: 600;
+    }
+
+    .nav-qa-button {
+      padding: 8px 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-qa-button:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .nav-qa-button:disabled {
+      background: #d0d7de;
+      cursor: not-allowed;
+    }
+
+    .nav-qa-empty-state {
+      text-align: center;
+      padding: 20px;
+      color: #57606a;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .nav-qa-loading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff3cd;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #856404;
+      margin-bottom: 12px;
+    }
+
+    .nav-qa-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffc107;
+      border-top: 2px solid transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Quick suggestions */
+    .quick-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .suggestion-chip {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: none;
+    }
+
+    .suggestion-chip:hover {
+      background: #bfdbfe;
+    }
+
+    code {
+      background: #f6f8fa;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 85%;
+      font-family: ui-monospace, monospace;
+    }
+
+    pre {
+      background: #f6f8fa;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 8px 0;
+      border: 1px solid #d0d7de;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 16px 0 8px 0;
+      color: #24292f;
+      border-bottom: 1px solid #d0d7de;
+      padding-bottom: 4px;
+    }
+
+    ul, ol {
+      margin: 8px 0;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    strong {
+      font-weight: 600;
+      color: #24292f;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      Page Navigator AI
+    </h1>
+    <p>Your AI-powered web navigation assistant</p>
+  </div>
+
+  <div class="status">
+    <div class="status-indicator">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+    <div id="apiStatus" style="font-size: 12px; color: #57606a;"></div>
+  </div>
+
+  <div id="content">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+      </svg>
+      <h3>No page analyzed yet</h3>
+      <p>Click the floating AI button on any webpage or the extension icon to analyze the current page and get navigation assistance.</p>
+    </div>
+  </div>
+
+  <!-- Navigation Q&A Section -->
+  <div id="navQASection" class="nav-qa-section" style="display: none;">
+    <div class="nav-qa-header" id="navQAHeader">
+      <h3>
+        <span>🧭</span>
+        <span>Ask About This Page</span>
+      </h3>
+      <span class="nav-qa-toggle" id="navQAToggle">▼</span>
+    </div>
+    <div class="nav-qa-content" id="navQAContent">
+      <!-- Quick suggestions -->
+      <div class="quick-suggestions" id="quickSuggestions">
+        <button class="suggestion-chip" data-question="How do I navigate this page?">
+          How do I navigate?
+        </button>
+        <button class="suggestion-chip" data-question="What are the main sections?">
+          Main sections
+        </button>
+        <button class="suggestion-chip" data-question="Where can I find [specific thing]?">
+          Find something
+        </button>
+        <button class="suggestion-chip" data-question="How do I fill out the form?">
+          Fill form
+        </button>
+      </div>
+
+      <div class="nav-qa-thread" id="navQAThread">
+        <div class="nav-qa-empty-state">
+          Ask me anything about navigating this page! I can help you find sections, fill forms, locate buttons, and understand the page structure.
+        </div>
+      </div>
+
+      <div class="nav-qa-input-container">
+        <textarea
+          id="navQATextarea"
+          class="nav-qa-textarea"
+          placeholder="E.g., 'How do I submit this form?' or 'Where is the contact information?'"
+          maxlength="500"
+        ></textarea>
+        <div class="nav-qa-button-container">
+          <span class="nav-qa-char-count" id="navQACharCount">0 / 500</span>
+          <button class="nav-qa-button" id="navQAButton">
+            <span>Ask</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>
