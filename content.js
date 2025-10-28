@@ -125,7 +125,7 @@ function extractPageData() {
     visible: isElementVisible(h)
   }));
 
-  // Extract visible links
+  // Extract visible links with location context
   const links = document.querySelectorAll('a[href]');
   pageData.links = Array.from(links)
     .filter(link => isElementVisible(link) && link.textContent.trim())
@@ -134,7 +134,8 @@ function extractPageData() {
       text: link.textContent.trim().slice(0, 100),
       href: link.href,
       id: link.id || `link-${idx}`,
-      ariaLabel: link.getAttribute('aria-label')
+      ariaLabel: link.getAttribute('aria-label'),
+      location: getElementLocation(link)
     }));
 
   // Extract forms with their fields
@@ -198,6 +199,42 @@ function isElementVisible(element) {
          style.opacity !== '0' &&
          element.offsetWidth > 0 &&
          element.offsetHeight > 0;
+}
+
+// Helper: Determine element's location on page (navbar, footer, sidebar, main content)
+function getElementLocation(element) {
+  if (!element) return 'unknown';
+
+  // Check if element is in common semantic containers
+  const nav = element.closest('nav, [role="navigation"], header, .navbar, .nav, .menu');
+  if (nav) {
+    // Check if it's in top portion of page
+    const rect = nav.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    if (rect.top < viewportHeight * 0.2) {
+      return 'navbar (top of page)';
+    }
+  }
+
+  const footer = element.closest('footer, [role="contentinfo"], .footer');
+  if (footer) return 'footer (bottom of page)';
+
+  const aside = element.closest('aside, [role="complementary"], .sidebar');
+  if (aside) return 'sidebar';
+
+  const main = element.closest('main, [role="main"], article, .content, .main-content');
+  if (main) return 'main content area';
+
+  // Fallback: determine by vertical position
+  const rect = element.getBoundingClientRect();
+  const scrollY = window.scrollY || window.pageYOffset;
+  const elementY = rect.top + scrollY;
+  const pageHeight = document.documentElement.scrollHeight;
+
+  if (elementY < pageHeight * 0.15) return 'top of page';
+  if (elementY > pageHeight * 0.85) return 'bottom of page';
+
+  return 'middle of page';
 }
 
 // Helper: Get label for form field
