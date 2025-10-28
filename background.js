@@ -132,7 +132,17 @@ ${pageData.mainContent.slice(0, 1500)}
 ## Tips and Recommendations
 *Provide helpful tips for using this page effectively, including any shortcuts or best practices.*
 
-**Keep your response clear, concise, and actionable. Use bullet points and numbered lists for readability.**`;
+**CRITICAL FORMATTING RULES:**
+- Use ONLY single asterisks (*) for bullet points, with NO leading spaces or indentation
+- Use numbered lists (1. 2. 3.) for sequential steps
+- Do NOT add extra blank lines or spacing characters
+- Do NOT use nested bullets - keep all bullets at the same level
+- Example correct format:
+  * First item
+  * Second item
+  * Third item
+
+**Keep your response clear, concise, and actionable.**`;
 
       results.navigation = await session.prompt(analysisPrompt);
       session.destroy();
@@ -221,6 +231,37 @@ ${analysis ? analysis.substring(0, 1000) : 'No previous analysis available'}
 
     // Add information about specific elements if question seems to reference them
     const questionLower = question.toLowerCase();
+
+    // Detect if user wants explanation vs navigation
+    const explanationKeywords = ['explain', 'what is', 'what are', 'tell me about', 'describe',
+                                   'what does', 'how much', 'cost', 'price', 'features',
+                                   'difference', 'compare', 'comparison', 'vs', 'versus', 'between'];
+    const isExplanationRequest = explanationKeywords.some(keyword => questionLower.includes(keyword));
+
+    // For queries about finding specific content/sections, include ALL headings and links
+    const contentSearchKeywords = ['where', 'find', 'locate', 'contact', 'support', 'help'];
+    const isContentSearch = contentSearchKeywords.some(keyword => questionLower.includes(keyword)) || isExplanationRequest;
+
+    if (isContentSearch) {
+      // Include ALL headings so AI can see what sections exist
+      contextPrompt += `**All Headings on This Page:**\n`;
+      pageData.headings.forEach(heading => {
+        contextPrompt += `- ${heading.level}: "${heading.text}"\n`;
+      });
+      contextPrompt += `\n`;
+
+      // Include main content preview to help AI understand what's on the page
+      contextPrompt += `**Main Content on This Page (preview):**\n`;
+      contextPrompt += `${pageData.mainContent.slice(0, 2000)}\n\n`;
+
+      // Include ALL visible links WITH their locations
+      contextPrompt += `**All Visible Links with Locations (${pageData.links.length} total):**\n`;
+      pageData.links.slice(0, 50).forEach(link => {
+        contextPrompt += `- "${link.text}" (located in: ${link.location || 'page'})\n`;
+      });
+      contextPrompt += `\n`;
+    }
+
     if (questionLower.includes('form') && pageData.forms.length > 0) {
       contextPrompt += `**Forms on this page:**\n`;
       pageData.forms.forEach((form, idx) => {
@@ -248,19 +289,109 @@ ${analysis ? analysis.substring(0, 1000) : 'No previous analysis available'}
     contextPrompt += `\n**User Question:**
 ${question}
 
-**Instructions:**
-Provide a clear, helpful answer that helps the user navigate or interact with this page.
+**CRITICAL Instructions - Answer Based on Current Page Content:**
 
-If the question is about:
-- **Finding something**: Explain where to look and which section/heading to navigate to
-- **Filling a form**: Describe the form fields and what information is needed
-- **Clicking a button**: Explain what the button does and where to find it
-- **Navigating**: Provide step-by-step navigation instructions
-- **Understanding content**: Explain what the content means and how to use it
+**STEP 1: Determine Question Type**
+- Is the user asking to EXPLAIN/DESCRIBE something? (Keywords: "explain", "what is", "tell me about", "how much", "cost", "features")
+- Is the user asking to COMPARE things? (Keywords: "difference", "compare", "vs", "between")
+- OR asking WHERE to FIND something? (Keywords: "where", "find", "locate")
 
-Be specific and reference actual elements from the page (e.g., "Click the 'Submit' button" or "Navigate to the 'Contact Us' section").
+**STEP 2: Check Current Page Context**
+- Current URL: ${pageData.url}
+- Current Page Title: ${pageData.title}
+- Does the URL or title indicate the user is ALREADY on the relevant page?
+  Example: If URL contains "pricing" and they ask "explain Pro tier", they're ALREADY on pricing page!
 
-Keep your answer under 300 words and use bullet points or numbered steps when appropriate.
+**STEP 3: Provide Appropriate Answer**
+
+**IF Explanation/Comparison Request + Content IS On Current Page:**
+- EXTRACT and SUMMARIZE the relevant information from "Main Content on This Page" above
+- For comparisons: Extract features/prices for BOTH items and present side-by-side
+- DO NOT just say "scroll to section X" - actually READ the content and TELL them what it says
+- DO NOT tell them to navigate elsewhere - they're already here!
+
+Examples:
+- Question: "What is the Pro tier?"
+  Answer: "The Pro tier costs $X/month and includes: [list features extracted from content]"
+
+- Question: "What's the difference between Pro and Growth?"
+  Answer: "Here's a comparison:
+
+  **Pro Plan:**
+  * Feature A
+  * Feature B
+  * Price: $X/month
+
+  **Growth Plan:**
+  * Feature C
+  * Feature D
+  * Price: $Y/month
+
+  Key differences: [summarize main differences]"
+
+**IF Navigation Request + Content NOT On Current Page:**
+- Provide step-by-step navigation instructions
+- Tell them WHERE to go and HOW to get there
+
+**IF Navigation Request But Content IS On Current Page:**
+- Tell them: "You're already on the [page name] page. Look for [specific heading/section]."
+- Point to where on the current page to find it
+
+**CRITICAL: Never tell users to "scroll to" or "look for" sections when they ask for explanations or comparisons. EXTRACT and PRESENT the information directly.**
+
+   **If it's a LINK:**
+   - Tell them WHERE the link is located (navbar at top, footer at bottom, sidebar on left/right, or in the main content)
+   - Give specific instructions: "Scroll to the top/bottom", "Look in the navigation bar", "Find the [Section Name] section"
+   - Tell them WHAT to click: "Click on the '[Exact Link Text]' link"
+   - Tell them WHAT will happen: "This will navigate you to the [destination] page" or "This will scroll to the [section] section"
+
+   **If it's a HEADING/SECTION:**
+   - Tell them to scroll up or down to find it
+   - Specify what to look for: "Look for the heading that says '[Exact Heading Text]'"
+   - Describe the location relative to other content if possible
+
+3. **Multiple Options:**
+   If there are multiple ways to access the same content (e.g., navbar link AND footer link), provide ALL options:
+   - "Option 1: Scroll to the top of the page → Find the navigation bar → Click 'Pricing'"
+   - "Option 2: Scroll to the footer at the bottom → Under 'Products' section → Click 'Pricing'"
+
+4. **If Content is NOT Found:**
+   - Only then suggest alternatives (search, contact, external pages)
+   - Be explicit: "I don't see pricing information on this page. You might need to..."
+
+**Example Good Response:**
+"To access pricing information:
+
+**Option 1 (Navbar):**
+1. Scroll to the top of the page
+2. Look at the navigation bar
+3. Click on the 'Pricing' link
+4. This will take you to the pricing page
+
+**Option 2 (Footer):**
+1. Scroll to the bottom of the page
+2. Find the 'Products' section in the footer
+3. Click on 'Pricing' under that section"
+
+**Example Bad Response:**
+"The Pricing link is visible on this page - look for it." ❌
+
+**Response Requirements:**
+
+**For Explanation/Comparison Questions:**
+- EXTRACT the actual information from the "Main Content" section
+- SUMMARIZE features, prices, differences
+- DO NOT say "scroll to" or "look for" - TELL them the information
+- Keep under 250 words
+
+**For Navigation Questions:**
+- Use numbered steps (1, 2, 3...)
+- Start with WHERE to look (top, bottom, etc.)
+- Include WHAT to do (scroll, click, find)
+- Quote EXACT text from the lists above
+- Keep under 250 words
+
+**REMEMBER: The user is asking YOU to help them understand the content. Don't make them do the work of finding and reading it themselves!**
 
 Your answer:`;
 
