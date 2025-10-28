@@ -285,6 +285,4 @@ This extension is experimental and uses Chrome's experimental AI features. Perfo
 
 ---
 
-**Made with ❤️ for better web navigation**
-
 *Last updated: 2025*
