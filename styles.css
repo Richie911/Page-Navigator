@@ -1,0 +1,191 @@
+/* Page Navigator AI - Content Script Styles */
+
+/* Floating AI Assistant Button */
+.page-nav-ai-floating-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 999999;
+  padding: 0;
+}
+
+.page-nav-ai-floating-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.6);
+}
+
+.page-nav-ai-floating-btn:active {
+  transform: scale(0.95);
+}
+
+.page-nav-ai-floating-btn.analyzing {
+  animation: page-nav-ai-pulse 1.5s ease-in-out infinite;
+  opacity: 0.8;
+  cursor: wait;
+}
+
+@keyframes page-nav-ai-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.7);
+  }
+}
+
+.page-nav-ai-floating-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+/* Notifications */
+.page-nav-ai-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  background: #2563eb;
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000000;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  max-width: 320px;
+  transition: opacity 0.3s ease;
+  animation: page-nav-ai-slide-in 0.3s ease;
+}
+
+@keyframes page-nav-ai-slide-in {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.page-nav-ai-notification.page-nav-ai-success {
+  background: linear-gradient(135deg, #28a745 0%, #20893b 100%);
+}
+
+.page-nav-ai-notification.page-nav-ai-error {
+  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.page-nav-ai-notification.page-nav-ai-info {
+  background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+  color: #856404;
+}
+
+/* Element Highlighting */
+.page-nav-ai-highlight {
+  outline: 3px solid #2563eb !important;
+  outline-offset: 2px !important;
+  background-color: rgba(37, 99, 235, 0.1) !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2) !important;
+  animation: page-nav-ai-highlight-pulse 1s ease-in-out 3;
+  scroll-margin: 100px;
+  position: relative;
+  z-index: 999998 !important;
+}
+
+@keyframes page-nav-ai-highlight-pulse {
+  0%, 100% {
+    outline-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  }
+  50% {
+    outline-color: #1d4ed8;
+    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.4);
+  }
+}
+
+/* Override any page styles that might interfere */
+.page-nav-ai-floating-btn,
+.page-nav-ai-notification {
+  all: initial;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+.page-nav-ai-floating-btn {
+  position: fixed !important;
+  bottom: 30px !important;
+  right: 30px !important;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: white !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+  z-index: 999999 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.page-nav-ai-notification {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  padding: 14px 20px !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  z-index: 1000000 !important;
+  font-size: 14px !important;
+  max-width: 320px !important;
+  line-height: 1.5 !important;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 768px) {
+  .page-nav-ai-floating-btn {
+    bottom: 20px !important;
+    right: 20px !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .page-nav-ai-notification {
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    max-width: none !important;
+  }
+}
+
+/* Print styles - hide extension elements when printing */
+@media print {
+  .page-nav-ai-floating-btn,
+  .page-nav-ai-notification {
+    display: none !important;
+  }
+
+  .page-nav-ai-highlight {
+    outline: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
