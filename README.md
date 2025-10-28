@@ -108,8 +108,7 @@ page-navigator-ai/
 ├── sidebar.html          # Side panel UI
 ├── sidebar.js            # Side panel logic
 ├── styles.css            # Content script styles
-├── icons/                # Extension icons
-└── create_icons.html     # Icon generator utility
+└── icons/                # Extension icons
 ```
 
 ### Chrome APIs Used
